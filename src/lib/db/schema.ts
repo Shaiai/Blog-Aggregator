@@ -16,3 +16,23 @@ export const users = pgTable("users", {
     .$onUpdate(() => new Date()),
   name: text("name").notNull().unique(),
 });
+
+export type User = typeof users.$inferSelect;
+
+/** RSS feeds and their owning users. */
+export const feeds = pgTable("feeds", {
+  id: uuid("id").primaryKey().defaultRandom().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+  name: text("name").notNull(),
+  url: text("url").notNull().unique(),
+  userId: uuid("user_id")
+    .references(() => users.id, { onDelete: "cascade" })
+    .notNull(),
+});
+
+/** Row shape returned for an RSS feed. */
+export type Feed = typeof feeds.$inferSelect;

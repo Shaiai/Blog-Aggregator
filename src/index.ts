@@ -4,18 +4,15 @@
  * Parses process arguments, dispatches a registered command, and exits with
  * the appropriate status for success or failure.
  */
-import { receiveMessageOnPort } from "worker_threads";
-import {
-  handlerLogin,
-  registerCommand,
-  runCommand,
-  type CommandsRegistry,
-} from "./config";
 import { 
   getUsers,
-  register,
-  reset,       
+  register,       
  } from "./lib/db/queries/users";
+import { CommandsRegistry, registerCommand, runCommand } from "./commands/commands";
+import { handlerLogin } from "./commands/users";
+import { reset } from "./commands/reset";
+import { handlerAgg } from "./commands/aggregate";
+import { handlerAddFeed, handlerGetFeeds } from "./commands/feeds";
 
 /** Runs the CLI using the command arguments supplied to the process. */
 async function main() {
@@ -25,6 +22,9 @@ async function main() {
   registerCommand(registry, "register", register); 
   registerCommand(registry, "reset", reset);
   registerCommand(registry, "users", getUsers);
+  registerCommand(registry, "agg", handlerAgg);
+  registerCommand(registry, "addfeed", handlerAddFeed);
+  registerCommand(registry, 'feeds', handlerGetFeeds);
 
   const argvs = process.argv.slice(2);
   if(argvs.length <= 0){

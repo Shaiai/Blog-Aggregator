@@ -7,7 +7,8 @@
 import { eq } from "drizzle-orm";
 import { db } from "..";
 import { users } from "../schema";
-import { setUser, readConfig } from "src/config";
+import { readConfig } from "src/config";
+import { setUser } from "src/commands/users";
 
 /** Inserts a new user and returns the created row. */
 export async function createUser(name: string) {
@@ -30,16 +31,6 @@ export async function register(cmdName: string, ...args: string[]) {
     await createUser(username);
     setUser(username);
     console.log("User created successfully!");
-}
-
-/** Deletes all registered users and confirms success. */
-export async function reset(_cmdName: string, ...args: string[]) {
-    if (args.length > 1) {
-        throw new Error("This command only uses the command name!");
-    }
-
-    await db.delete(users);
-    console.log("Table [users] successfully reset!");
 }
 
 /** Lists registered users and marks the current user. */
