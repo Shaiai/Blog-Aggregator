@@ -4,7 +4,7 @@
  * Schema changes should be followed by a generated migration under
  * src/lib/migrations.
  */
-import { pgTable, timestamp, uuid, text } from "drizzle-orm/pg-core";
+import { pgTable, timestamp, uuid, text, unique } from "drizzle-orm/pg-core";
 
 /** Accounts are identified by a unique, generated UUID and username. */
 export const users = pgTable("users", {
@@ -36,3 +36,26 @@ export const feeds = pgTable("feeds", {
 
 /** Row shape returned for an RSS feed. */
 export type Feed = typeof feeds.$inferSelect;
+
+
+/** Join table linking users to the feeds they follow. */
+export const feedFollows = pgTable(
+  "feed_follows",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    feedId: uuid("feed_id")
+      .notNull()
+      .references(() => feeds.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    unique().on(table.userId, table.feedId),
+  ]
+);
+
+/** Row shape inferred for a feed-follow record. */
+export type FeedFollows = typeof feedFollows.$inferSelect;

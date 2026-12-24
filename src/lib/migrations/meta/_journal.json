@@ -15,6 +15,20 @@
       "when": 1798000292254,
       "tag": "0001_skinny_darkhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798065026717,
+      "tag": "0002_chemical_king_bedlam",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798066057638,
+      "tag": "0003_remarkable_puff_adder",
+      "breakpoints": true
     }
   ]
 }

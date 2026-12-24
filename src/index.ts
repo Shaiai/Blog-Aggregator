@@ -12,7 +12,7 @@ import { CommandsRegistry, registerCommand, runCommand } from "./commands/comman
 import { handlerLogin } from "./commands/users";
 import { reset } from "./commands/reset";
 import { handlerAgg } from "./commands/aggregate";
-import { handlerAddFeed, handlerGetFeeds } from "./commands/feeds";
+import { handlerAddFeed, handlerFeedFollow, handlerGetFeeds, handlerGetFollowing } from "./commands/feeds";
 
 /** Runs the CLI using the command arguments supplied to the process. */
 async function main() {
@@ -25,6 +25,8 @@ async function main() {
   registerCommand(registry, "agg", handlerAgg);
   registerCommand(registry, "addfeed", handlerAddFeed);
   registerCommand(registry, 'feeds', handlerGetFeeds);
+  registerCommand(registry, 'follow', handlerFeedFollow);
+  registerCommand(registry, 'following', handlerGetFollowing);
 
   const argvs = process.argv.slice(2);
   if(argvs.length <= 0){
