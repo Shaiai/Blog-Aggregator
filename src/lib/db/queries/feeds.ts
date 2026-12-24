@@ -1,8 +1,8 @@
 import { url } from "node:inspector";
 import { db } from "..";
-import { FeedFollows, feedFollows, feeds, users } from "../schema";
+import { FeedFollows, feedFollows, feeds, User, users } from "../schema";
 import { firstOrUndefined } from "./utils";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 /** Inserts a feed for a user and returns the created row when available. */
 export async function createFeed(feedName: string, url: string, userId: string){
@@ -85,5 +85,24 @@ export async function getFeedFollowsForUser(user: string){
     }catch (err) {
         console.error((err as any).cause ?? err);
         throw err;
+    }
+}
+
+/** Deletes a user's follow relationship for the feed at the supplied URL. */
+export async function deleteAFeed(user: User, url: string) {
+    try{
+        const feed = await getFeed(url);
+        const results = await db
+        .delete(feedFollows)
+        .where(
+            and(
+                eq(feedFollows.userId, user.id),
+                eq(feedFollows.feedId, feed[0].id)
+            )
+        );
+
+        return results;
+    }catch (err){
+        throw new Error("There was a problem deleting this feed!");
     }
 }

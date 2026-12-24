@@ -8,11 +8,11 @@ import {
   getUsers,
   register,       
  } from "./lib/db/queries/users";
-import { CommandsRegistry, registerCommand, runCommand } from "./commands/commands";
+import { CommandsRegistry, registerCommand, runCommand, middlewareLoggedIn } from "./commands/commands";
 import { handlerLogin } from "./commands/users";
 import { reset } from "./commands/reset";
 import { handlerAgg } from "./commands/aggregate";
-import { handlerAddFeed, handlerFeedFollow, handlerGetFeeds, handlerGetFollowing } from "./commands/feeds";
+import { handlerAddFeed, handlerDeleteFeed, handlerFeedFollow, handlerGetFeeds, handlerGetFollowing } from "./commands/feeds";
 
 /** Runs the CLI using the command arguments supplied to the process. */
 async function main() {
@@ -23,10 +23,11 @@ async function main() {
   registerCommand(registry, "reset", reset);
   registerCommand(registry, "users", getUsers);
   registerCommand(registry, "agg", handlerAgg);
-  registerCommand(registry, "addfeed", handlerAddFeed);
+  registerCommand(registry, "addfeed", middlewareLoggedIn(handlerAddFeed));
   registerCommand(registry, 'feeds', handlerGetFeeds);
-  registerCommand(registry, 'follow', handlerFeedFollow);
-  registerCommand(registry, 'following', handlerGetFollowing);
+  registerCommand(registry, 'follow', middlewareLoggedIn(handlerFeedFollow));
+  registerCommand(registry, 'following', middlewareLoggedIn(handlerGetFollowing));
+  registerCommand(registry, "unfollow", middlewareLoggedIn(handlerDeleteFeed));
 
   const argvs = process.argv.slice(2);
   if(argvs.length <= 0){
